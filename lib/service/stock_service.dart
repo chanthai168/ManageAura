@@ -56,7 +56,7 @@ class StockService {
 
 
   StockTransaction stockIn(String productId, int quantity,
-      {String? supplierId, String note = ''}) {
+    {String? supplierId, String note = ''}) {
     if (quantity <= 0) throw ArgumentError('Quantity must be greater than 0');
     final product = getProduct(productId);
     if (supplierId != null) _requireSupplier(supplierId);
@@ -118,9 +118,8 @@ class StockService {
     );
   }
 
-  List<Product> predictOutOfStock() =>
-      shop.products.where((p) => p.status != StockStatus.inStock).toList();
-
+  List<Product> predictOutOfStock() => shop.products.where((p) => p.status != StockStatus.inStock).toList();
+  
   void _requireSupplier(String id) {
     if (!shop.suppliers.any((s) => s.id == id)) {
       throw StateError('Supplier $id not found');
@@ -146,6 +145,7 @@ class StockService {
 
   bool _inPeriod(DateTime date, DateTime now, TransactionPeriod period) {
     final startOfToday = DateTime(now.year, now.month, now.day);
+    
     switch (period) {
       case TransactionPeriod.today:
 

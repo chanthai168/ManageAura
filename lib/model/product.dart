@@ -12,6 +12,7 @@ class Product {
   String description;
   String category;
   Supplier? supplier;
+  String? imageUrl;
 
   final List<StockTransaction> history = [];
 
@@ -25,6 +26,7 @@ class Product {
     this.description = '',
     this.category = 'General',
     this.supplier,
+    this.imageUrl = '',
   }) {
     if (name.trim().isEmpty) throw ArgumentError('Product name cannot be empty');
     if (sku.trim().isEmpty) throw ArgumentError('SKU cannot be empty');
