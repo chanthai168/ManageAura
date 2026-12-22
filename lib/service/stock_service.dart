@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../model/enums.dart';
 import '../model/product.dart';
 import '../model/shop.dart';
@@ -5,27 +7,20 @@ import '../model/stock_transaction.dart';
 import '../model/supplier.dart';
 import '../model/dashboard_summary.dart';
 
-
-class StockService {
+class StockService extends ChangeNotifier {
   final Shop shop;
   final DateTime Function() _now;
   int _txCounter = 0;
 
-  StockService({required this.shop, DateTime Function()? now}) : _now = now ?? DateTime.now;
-
-  Supplier addSupplier(Supplier supplier) {
-    if (shop.suppliers.any((s) => s.id == supplier.id)) {
-      throw StateError('Supplier ${supplier.id} already exists');
-    }
-    shop.suppliers.add(supplier);
-    return supplier;
-  }
+  StockService({required this.shop, DateTime Function()? now})
+    : _now = now ?? DateTime.now;
 
   Product addProduct(Product product) {
     if (shop.products.any((p) => p.sku == product.sku || p.id == product.id)) {
       throw StateError('Product with SKU ${product.sku} already exists');
     }
     shop.products.add(product);
+    notifyListeners();
     return product;
   }
 
@@ -39,7 +34,8 @@ class StockService {
   List<Product> searchProducts({String query = '', StockStatus? status}) {
     final q = query.trim().toLowerCase();
     final result = shop.products.where((p) {
-      final matches = q.isEmpty ||
+      final matches =
+          q.isEmpty ||
           p.name.toLowerCase().contains(q) ||
           p.sku.toLowerCase().contains(q);
       return matches && (status == null || p.status == status);
@@ -49,42 +45,85 @@ class StockService {
   }
 
   Map<String, int> statusCounts() => {
-        'all': shop.products.length,
-        'low': shop.products.where((p) => p.status == StockStatus.lowStock).length,
-        'out': shop.products.where((p) => p.status == StockStatus.outOfStock).length,
-      };
+    'all': shop.products.length,
+    'low': shop.products.where((p) => p.status == StockStatus.lowStock).length,
+    'out': shop.products
+        .where((p) => p.status == StockStatus.outOfStock)
+        .length,
+  };
 
-
-  StockTransaction stockIn(String productId, int quantity,
-    {String? supplierId, String note = ''}) {
+  StockTransaction stockIn(
+    String productId,
+    int quantity, {
+    String? supplierId,
+    String note = '',
+  }) {
     if (quantity <= 0) throw ArgumentError('Quantity must be greater than 0');
     final product = getProduct(productId);
     if (supplierId != null) _requireSupplier(supplierId);
     product.quantity += quantity;
-    return _record(product, TransactionType.stockIn, quantity, quantity, note, supplierId);
+    final transaction = _record(
+      product,
+      TransactionType.stockIn,
+      quantity,
+      quantity,
+      note,
+      supplierId,
+    );
+    notifyListeners();
+    return transaction;
   }
 
-  StockTransaction stockOut(String productId, int quantity, {String note = ''}) {
+  StockTransaction stockOut(
+    String productId,
+    int quantity, {
+    String note = '',
+  }) {
     if (quantity <= 0) throw ArgumentError('Quantity must be greater than 0');
     final product = getProduct(productId);
     if (quantity > product.quantity) {
       throw StateError(
-          'Insufficient stock: requested $quantity, on hand ${product.quantity}');
+        'Insufficient stock: requested $quantity, on hand ${product.quantity}',
+      );
     }
     product.quantity -= quantity;
-    return _record(product, TransactionType.stockOut, quantity, -quantity, note, null);
+    final transaction = _record(
+      product,
+      TransactionType.stockOut,
+      quantity,
+      -quantity,
+      note,
+      null,
+    );
+    notifyListeners();
+    return transaction;
   }
 
-  StockTransaction adjustStock(String productId, int newQuantity, {String note = ''}) {
+  StockTransaction adjustStock(
+    String productId,
+    int newQuantity, {
+    String note = '',
+  }) {
     if (newQuantity < 0) throw ArgumentError('Quantity cannot be negative');
     final product = getProduct(productId);
     final diff = newQuantity - product.quantity;
     product.quantity = newQuantity;
-    return _record(product, TransactionType.adjust, diff.abs(), diff, note, null);
+    final transaction = _record(
+      product,
+      TransactionType.adjust,
+      diff.abs(),
+      diff,
+      note,
+      null,
+    );
+    notifyListeners();
+    return transaction;
   }
 
-  List<StockTransaction> getTransactions(
-      {TransactionType? type, TransactionPeriod? period}) {
+  List<StockTransaction> getTransactions({
+    TransactionType? type,
+    TransactionPeriod? period,
+  }) {
     final now = _now();
     final result = shop.transactions.where((t) {
       if (type != null && t.type != type) return false;
@@ -112,22 +151,32 @@ class StockService {
           .length,
       totalProducts: shop.products.length,
       totalCategories: shop.products.map((p) => p.category).toSet().length,
-      lowStockCount: shop.products.where((p) => p.status == StockStatus.lowStock).length,
-      outOfStockCount:
-          shop.products.where((p) => p.status == StockStatus.outOfStock).length,
+      lowStockCount: shop.products
+          .where((p) => p.status == StockStatus.lowStock)
+          .length,
+      outOfStockCount: shop.products
+          .where((p) => p.status == StockStatus.outOfStock)
+          .length,
     );
   }
 
-  List<Product> predictOutOfStock() => shop.products.where((p) => p.status != StockStatus.inStock).toList();
-  
+  List<Product> predictOutOfStock() =>
+      shop.products.where((p) => p.status != StockStatus.inStock).toList();
+
   void _requireSupplier(String id) {
     if (!shop.suppliers.any((s) => s.id == id)) {
       throw StateError('Supplier $id not found');
     }
   }
 
-  StockTransaction _record(Product product, TransactionType type, int quantity,
-    int delta, String note, String? supplierId) {
+  StockTransaction _record(
+    Product product,
+    TransactionType type,
+    int quantity,
+    int delta,
+    String note,
+    String? supplierId,
+  ) {
     final tx = StockTransaction(
       id: 'T${++_txCounter}',
       productId: product.id,
@@ -145,7 +194,7 @@ class StockService {
 
   bool _inPeriod(DateTime date, DateTime now, TransactionPeriod period) {
     final startOfToday = DateTime(now.year, now.month, now.day);
-    
+
     switch (period) {
       case TransactionPeriod.today:
 
@@ -160,8 +209,19 @@ class StockService {
         return !date.isBefore(start) && !date.isAfter(now);
       case TransactionPeriod.thisMonth:
 
-        // current year , current month until now 
-        return date.year == now.year && date.month == now.month && !date.isAfter(now);
+        // current year , current month until now
+        return date.year == now.year &&
+            date.month == now.month &&
+            !date.isAfter(now);
     }
+  }
+
+  Supplier addSupplier(Supplier supplier) {
+    if (shop.suppliers.any((s) => s.id == supplier.id)) {
+      throw StateError('Supplier ${supplier.id} already exists');
+    }
+    shop.suppliers.add(supplier);
+    notifyListeners();
+    return supplier;
   }
 }

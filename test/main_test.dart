@@ -118,7 +118,7 @@ void main() {
       );
 
       expect(service.searchProducts(query: 'phone').single, same(phone));
-      expect(service.searchProducts(query: 'tab').single, same(tablet));
+      expect(service.searchProducts(query: 'TAB2').single, same(tablet));
       expect(
         service.searchProducts(status: StockStatus.lowStock).single,
         same(tablet),
