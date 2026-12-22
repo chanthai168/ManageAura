@@ -28,6 +28,7 @@ void main() {
           create: (_) => SaleViewModel(stockService: stockService),
         ),
       ],
+      
       child: MaterialApp.router(
         debugShowCheckedModeBanner: false,
         theme: ThemeData(useMaterial3: true),

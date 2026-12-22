@@ -46,6 +46,7 @@ class SaleScreen extends StatelessWidget {
             ),
         ],
       ),
+      
       body: Column(
         children: [
           // Search Bar
