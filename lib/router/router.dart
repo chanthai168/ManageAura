@@ -3,6 +3,7 @@ import 'package:manage_aura/features/home/home_screen.dart';
 import 'package:manage_aura/features/inventory/inventory_screen.dart';
 import 'package:manage_aura/features/sale/sale_screen.dart';
 import 'package:manage_aura/features/supplier/supplier_screen.dart';
+import 'package:manage_aura/features/transaction/transaction_screen.dart';
 import 'package:manage_aura/router/shell.dart';
 
 final router = GoRouter(
@@ -50,6 +51,16 @@ final router = GoRouter(
             GoRoute(
               path: '/supplier',
               builder: (context, state) => SupplierScreen(),
+            ),
+          ],
+        ),
+
+        /// Tap 4
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/transaction',
+              builder: (context, state) => TransactionScreen()
             ),
           ],
         ),

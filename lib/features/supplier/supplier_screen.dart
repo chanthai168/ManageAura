@@ -19,7 +19,6 @@ class SupplierScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final vm = context.watch<SupplierViewModel>();
     final suppliers = vm.suppliers;
-    final counts = vm.filterCounts;
 
     if (vm.errorMessage != null) {
       final msg = vm.errorMessage!;
@@ -35,14 +34,15 @@ class SupplierScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Supplier'),
-        backgroundColor: Colors.blue,
-        foregroundColor: Colors.white,
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showAddSupplierSheet(context),
         backgroundColor: Colors.blue,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(30),
+          ),
         label: const Text('Add Supplier'),
       ),
       body: Column(
@@ -52,67 +52,34 @@ class SupplierScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: TextField(
               onChanged: vm.updateSearchQuery,
-              textAlignVertical: TextAlignVertical.center,
+              textAlignVertical: TextAlignVertical.center, 
+              
               decoration: InputDecoration(
-                hintText: 'Search name, ID, phone, or email...',
-                isDense: true,
                 filled: true,
-                fillColor: Colors.blue.withValues(alpha: 0.06),
-                prefixIcon: const Padding(
-                  padding: EdgeInsets.only(left: 12, right: 8),
-                  child: Icon(Icons.search, size: 20, color: Colors.blue),
-                ),
-                prefixIconConstraints: const BoxConstraints(
-                  minWidth: 36,
-                  minHeight: 36,
-                ),
+                hintText: 'Search Supplier...',
+                hintStyle: const TextStyle(color: Color.fromARGB(196, 75, 75, 75)),
+                isDense: true,
+                contentPadding: EdgeInsets.all(16),
+                fillColor: const Color.fromARGB(255, 215, 214, 214),
+                
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(24), 
                   borderSide: BorderSide.none,
                 ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Colors.blue, width: 1.5),
+                
+                prefixIconConstraints: BoxConstraints(
+                  minWidth: 32,
+                  minHeight: 20, // 2. Prevents the 48px default minHeight from misaligning it
+                ),
+                prefixIcon: Padding(
+                  padding: EdgeInsets.only(left: 8, right: 4),
+                  child: Icon(Icons.search, size: 20, color: Color.fromARGB(196, 75, 75, 75),),
                 ),
               ),
             ),
           ),
 
           // Pill Filter Row
-          SizedBox(
-            height: 48,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: [
-                _FilterPill(
-                  label: 'All (${counts[SupplierFilter.all] ?? 0})',
-                  selected: vm.selectedFilter == SupplierFilter.all,
-                  onTap: () => vm.setFilter(SupplierFilter.all),
-                ),
-                const SizedBox(width: 8),
-                _FilterPill(
-                  label: 'Active (${counts[SupplierFilter.active] ?? 0})',
-                  selected: vm.selectedFilter == SupplierFilter.active,
-                  onTap: () => vm.setFilter(SupplierFilter.active),
-                ),
-                const SizedBox(width: 8),
-                _FilterPill(
-                  label:
-                      'With Phone (${counts[SupplierFilter.withPhone] ?? 0})',
-                  selected: vm.selectedFilter == SupplierFilter.withPhone,
-                  onTap: () => vm.setFilter(SupplierFilter.withPhone),
-                ),
-                const SizedBox(width: 8),
-                _FilterPill(
-                  label:
-                      'With Email (${counts[SupplierFilter.withEmail] ?? 0})',
-                  selected: vm.selectedFilter == SupplierFilter.withEmail,
-                  onTap: () => vm.setFilter(SupplierFilter.withEmail),
-                ),
-              ],
-            ),
-          ),
 
           // Supplier List
           Expanded(
@@ -151,37 +118,6 @@ class SupplierScreen extends StatelessWidget {
   }
 }
 
-class _FilterPill extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _FilterPill({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ChoiceChip(
-      label: Text(label),
-      selected: selected,
-      onSelected: (_) => onTap(),
-      selectedColor: Colors.blue,
-      backgroundColor: Colors.blue.withValues(alpha: 0.08),
-      side: BorderSide(
-        color: selected ? Colors.blue : Colors.blue.withValues(alpha: 0.25),
-      ),
-      shape: const StadiumBorder(),
-      labelStyle: TextStyle(
-        color: selected ? Colors.white : Colors.blue.shade800,
-        fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-      ),
-      checkmarkColor: Colors.white,
-    );
-  }
-}
 
 class _SupplierCard extends StatelessWidget {
   final Supplier supplier;
@@ -197,8 +133,7 @@ class _SupplierCard extends StatelessWidget {
     return Card(
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: Colors.blue.withValues(alpha: 0.18)),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -207,8 +142,8 @@ class _SupplierCard extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 22,
-              backgroundColor: Colors.blue.withValues(alpha: 0.12),
-              foregroundColor: Colors.blue.shade700,
+              backgroundColor: Colors.orange.withValues(alpha: 0.12),
+              foregroundColor: Colors.orange,
               child: Text(
                 supplier.name.isNotEmpty
                     ? supplier.name[0].toUpperCase()
@@ -404,12 +339,17 @@ class _AddSupplierSheetState extends State<_AddSupplierSheet> {
 
               const SizedBox(height: 20),
 
-              FilledButton(
+              ElevatedButton(
                 onPressed: _submit,
-                style: FilledButton.styleFrom(
+                style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.blue,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(26),
+              
+                  ),
+                  elevation: 2,
                 ),
                 child: const Text('Save Supplier'),
               ),

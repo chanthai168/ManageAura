@@ -52,6 +52,12 @@ class AppShell extends StatelessWidget {
             activeIcon: Icon(Icons.local_shipping),
             label: 'Supplier',
           ),
+
+          BottomNavigationBarItem(
+            icon: Icon(Icons.receipt_long_outlined),
+            activeIcon: Icon(Icons.receipt_long),
+            label: 'Transaction',
+          ),
         ],
       ),
     );

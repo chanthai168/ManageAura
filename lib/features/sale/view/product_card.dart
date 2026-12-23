@@ -9,6 +9,7 @@ class ProductCard extends StatelessWidget {
   final VoidCallback onAdd;
 
   const ProductCard({
+    super.key,
     required this.product,
     required this.inCartQty,
     required this.onAdd,
