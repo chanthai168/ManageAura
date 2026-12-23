@@ -5,7 +5,6 @@ import 'package:manage_aura/features/sale/sale_screen.dart';
 import 'package:manage_aura/features/supplier/supplier_screen.dart';
 import 'package:manage_aura/router/shell.dart';
 
-
 final router = GoRouter(
   initialLocation: '/home',
   routes: [

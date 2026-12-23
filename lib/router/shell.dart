@@ -24,7 +24,7 @@ class AppShell extends StatelessWidget {
       body: navigationShell,
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
-        selectedItemColor: const Color.fromARGB(255, 72, 24, 244),
+        selectedItemColor: Colors.blue,
         currentIndex: navigationShell.currentIndex,
         
         onTap: _onTap,

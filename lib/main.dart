@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:manage_aura/features/sale/sale_view_model.dart';
+import 'package:manage_aura/features/sale/view_model.dart/sale_view_model.dart';
 import 'package:provider/provider.dart';
 import 'package:manage_aura/model/product.dart';
 import 'package:manage_aura/model/shop.dart';
