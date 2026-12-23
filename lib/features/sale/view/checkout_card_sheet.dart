@@ -107,38 +107,52 @@ class CartCheckoutSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-            onPressed: vm.isCartEmpty
-                ? null
-                : () {
-                    final total = vm.totalAmount;
-                    final ok = vm.checkout();
-                    Navigator.pop(context);
-                    if (ok) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            'Checkout complete (\$${total.toStringAsFixed(2)})',
-                          ),
-                        ),
-                      );
-                    }
-                  },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blue,
-              foregroundColor: Colors.white,
-              disabledBackgroundColor: Colors.blue.withOpacity(0.4),
-              disabledForegroundColor: Colors.white.withOpacity(0.7),
-            ),
-            child: const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Text('Confirm Sale'),
-            ),
-          ),
-            
-          ),
+          Row(
+            children: [
+              Expanded(
+                flex: 4,
+                child: FilledButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color.fromARGB(89, 241, 209, 197),
+                    foregroundColor: const Color.fromARGB(255, 230, 9, 9),
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                  ),
+                  child: const Text('Cancel'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                flex: 6,
+                child: ElevatedButton(
+                  onPressed: vm.isCartEmpty
+                      ? null
+                      : () {
+                          final total = vm.totalAmount;
+                          final ok = vm.checkout();
+                          Navigator.pop(context);
+                          if (ok) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Checkout complete (\$${total.toStringAsFixed(2)})',
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.blue,
+                    foregroundColor: Colors.white,
+                    disabledBackgroundColor: Colors.blue,
+                    disabledForegroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                  ),
+                  child: const Text('Confirm Sale'),
+                ),
+              ),
+            ],
+          )
         ],
       ),
     );
