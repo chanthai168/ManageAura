@@ -22,11 +22,12 @@ class ProductCard extends StatelessWidget {
 
     return Card(
       clipBehavior: Clip.antiAlias,
-      elevation: 0,
+      elevation: 12,
       color: const Color.fromARGB(255, 251, 243, 249),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
       ),
+
       child: InkWell(
         onTap: isOutOfStock ? null : onAdd,
         child: Column(
@@ -44,13 +45,10 @@ class ProductCard extends StatelessWidget {
                         ? Image.asset(
                             product.imageUrl!,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => const Icon(
-                              Icons.inventory_2_outlined,
-                              size: 40,
-                            ),
                           )
                         : const Icon(Icons.inventory_2_outlined, size: 40),
                   ),
+                  
                   if (inCartQty > 0)
                     Positioned(
                       top: 8,
@@ -58,16 +56,17 @@ class ProductCard extends StatelessWidget {
                       child: CircleAvatar(
                         radius: 24,
                         backgroundColor: Colors.blue,
-                        foregroundColor: colors.onPrimary,
+                        foregroundColor: Colors.white,
                         child: Text(
                           '$inCartQty',
                           style: const TextStyle(
-                            fontSize: 12,
+                            fontSize: 14,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
                     ),
+                  
                   if (isOutOfStock)
                     Container(
                       color: Colors.black54,
@@ -92,16 +91,18 @@ class ProductCard extends StatelessWidget {
                 children: [
                   Text(
                     product.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
+
                   const SizedBox(height: 2),
+
                   Text(
                     'SKU: ${product.sku} · Stock: ${product.quantity}',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
+
                   const SizedBox(height: 6),
+
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -113,12 +114,13 @@ class ProductCard extends StatelessWidget {
                           fontSize: 18,
                         ),
                       ),
+                      
                       Container(
                         decoration: BoxDecoration(
                           color: const Color.fromARGB(55, 158, 158, 158),
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child:                       Icon(
+                        child:Icon(
                             Icons.add,
                             size: 30,
                             color: isOutOfStock ? Colors.grey : const Color.fromARGB(97, 36, 36, 36),

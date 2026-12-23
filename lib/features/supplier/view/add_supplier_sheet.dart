@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:manage_aura/features/supplier/view_model/supplier_view_model.dart';
 import 'package:provider/provider.dart';
@@ -29,18 +28,6 @@ class _AddSupplierSheetState extends State<AddSupplierSheet> {
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
-
-    String email = _emailController.text.trim();
-    String phone = _phoneController.text.trim();
-
-    if (email != "" && !RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,}$').hasMatch(email)) {
-      return; 
-    }
-
-    if (phone != "" && !RegExp(r'^\+?[0-9]{7,15}$').hasMatch(phone)) {
-      return; 
-    }
-
     final vm = context.read<SupplierViewModel>();
     final ok = vm.addSupplier(
       name: _nameController.text,
@@ -61,98 +48,126 @@ class _AddSupplierSheetState extends State<AddSupplierSheet> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(
-        left: 16,
-        right: 16,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 16,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       child: Form(
         key: _formKey,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text(
-                'Add New Supplier',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 16),
-
-              TextFormField(
-                controller: _nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Supplier Name *',
-                  hintText: 'e.g. Angkor Wholesale',
-                  prefixIcon: Icon(Icons.business_outlined),
-                  border: OutlineInputBorder(),
+        child: Column(
+          children: [
+            // Header (matches CartCheckoutSheet)
+            Row(
+              children: [
+                Text(
+                  'Add New Supplier',
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleLarge
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Name is required' : null,
+              ],
+            ),
+            const Divider(),
+            const SizedBox(height: 12),
+
+            // Form fields
+            TextFormField(
+              controller: _nameController,
+              decoration: const InputDecoration(
+                labelText: 'Supplier Name *',
+                hintText: 'e.g. Angkor Wholesale',
+                prefixIcon: Icon(Icons.business_outlined),
+                border: OutlineInputBorder(),
               ),
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? 'Name is required' : null,
+            ),
+            const SizedBox(height: 12),
 
-              const SizedBox(height: 12),
-
-              TextFormField(
-                controller: _phoneController,
-                keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
-                  labelText: 'Phone',
-                  hintText: 'e.g. 012 345 678',
-                  prefixIcon: Icon(Icons.phone_outlined),
-                  border: OutlineInputBorder(),
-                ),
-
-                validator: (v) {
-                  final phone = (v ?? '').trim();
-                  if (phone.isEmpty) return null; // optional
-                  if (!_phoneRe.hasMatch(phone)) {
-                    return 'Enter a valid phone number (7–15 digits)';
-                  }
-                  return null;
-                },
+            TextFormField(
+              controller: _phoneController,
+              keyboardType: TextInputType.phone,
+              decoration: const InputDecoration(
+                labelText: 'Phone',
+                hintText: 'e.g. 012 345 678',
+                prefixIcon: Icon(Icons.phone_outlined),
+                border: OutlineInputBorder(),
               ),
+              validator: (v) {
+                final phone = (v ?? '').trim();
+                if (phone.isEmpty) return null; // optional
+                if (!_phoneRe.hasMatch(phone)) {
+                  return 'Enter a valid phone number (7–15 digits)';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 12),
 
-              const SizedBox(height: 12),
-
-              TextFormField(
-                controller: _emailController,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(
-                  labelText: 'Email',
-                  hintText: 'e.g. sales@example.com',
-                  prefixIcon: Icon(Icons.email_outlined),
-                  border: OutlineInputBorder(),
-                ),
-
-                validator: (v) {
-                  final email = (v ?? '').trim();
-                  if (email.isEmpty) return null; // optional
-                  if (!_emailRe.hasMatch(email)) {
-                    return 'Enter a valid email address';
-                  }
-                  return null;
-                },
+            TextFormField(
+              controller: _emailController,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(
+                labelText: 'Email',
+                hintText: 'e.g. sales@example.com',
+                prefixIcon: Icon(Icons.email_outlined),
+                border: OutlineInputBorder(),
               ),
+              validator: (v) {
+                final email = (v ?? '').trim();
+                if (email.isEmpty) return null; // optional
+                if (!_emailRe.hasMatch(email)) {
+                  return 'Enter a valid email address';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 8),
 
-              const SizedBox(height: 20),
-
-              ElevatedButton(
-                onPressed: _submit,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 24),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(26),
-              
+            // Cancel and Save Button (pinned to bottom, exact match to CartCheckoutSheet)
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        flex: 4,
+                        child: FilledButton(
+                          onPressed: () => Navigator.pop(context),
+                          style: FilledButton.styleFrom(
+                            backgroundColor:
+                                const Color.fromARGB(89, 241, 209, 197),
+                            foregroundColor:
+                                const Color.fromARGB(255, 230, 9, 9),
+                            padding: const EdgeInsets.symmetric(vertical: 24),
+                          ),
+                          child: const Text(
+                            'Cancel',
+                            style: TextStyle(fontSize: 18),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        flex: 6,
+                        child: ElevatedButton(
+                          onPressed: _submit,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.blue,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 24),
+                          ),
+                          child: const Text(
+                            'Save Supplier',
+                            style: TextStyle(fontSize: 16),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  elevation: 2,
-                ),
-                child: const Text('Save Supplier'),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

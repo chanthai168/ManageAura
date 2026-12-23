@@ -38,13 +38,20 @@ class SaleScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Sale'),
         actions: [
+          
           if (!vm.isCartEmpty)
-            TextButton.icon(
-              onPressed: () => vm.clearCart(),
-              icon: const Icon(Icons.delete_outline, size: 18, color: Colors.blue,),
-              label: const Text('Clear', style: TextStyle(
-                color: Colors.blue,
-              ),),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: FilledButton.icon(
+                  onPressed: () => vm.clearCart(),
+                  icon: const Icon(Icons.delete_outline, size: 18, color: Colors.red),
+                  label: const Text('Clear', style: TextStyle(color: Colors.red)),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color.fromARGB(81, 158, 158, 158),
+                    foregroundColor: Colors.red,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                  ),
+                ),
             ),
         ],
       ),

@@ -27,11 +27,9 @@ class SaleViewModel extends ChangeNotifier {
 
   List<CartItem> get cartItems => _cart.values.toList();
 
-  int get totalItems =>
-      _cart.values.fold(0, (sum, item) => sum + item.quantity);
+  int get totalItems => _cart.values.fold(0, (sum, item) => sum + item.quantity);
 
-  double get totalAmount =>
-      _cart.values.fold(0.0, (sum, item) => sum + item.subtotal);
+  double get totalAmount => _cart.values.fold(0.0, (sum, item) => sum + item.subtotal);
 
   bool get isCartEmpty => _cart.isEmpty;
 

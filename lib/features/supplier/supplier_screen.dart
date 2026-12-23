@@ -47,6 +47,7 @@ class SupplierScreen extends StatelessWidget {
         label: const Text('Add Supplier'),
         extendedPadding: const EdgeInsets.all(24),
       ),
+      
       body: Column(
         children: [
           // Search Bar
