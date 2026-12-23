@@ -1,6 +1,6 @@
 
 import 'package:flutter/material.dart';
-import 'package:manage_aura/features/sale/view_model.dart/sale_view_model.dart';
+import 'package:manage_aura/features/sale/view_model/sale_view_model.dart';
 import 'package:provider/provider.dart';
 
 class CartCheckoutSheet extends StatelessWidget {

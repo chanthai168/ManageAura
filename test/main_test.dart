@@ -10,7 +10,7 @@ void main() {
   group('Model tests', () {
     test('Shop, supplier and product validate required values', () {
       expect(() => Shop(''), throwsArgumentError);
-      expect(() => Supplier(id: 'S1', name: ''), throwsArgumentError);
+      expect(() => Supplier(name: ''), throwsArgumentError);
       expect(
         () => Product(id: 'P1', name: '', sku: 'SKU1', price: 10),
         throwsArgumentError,
@@ -79,7 +79,7 @@ void main() {
       shop = Shop('Test Shop');
       service = StockService(shop: shop, now: () => fixedNow);
 
-      service.addSupplier(Supplier(id: 'S1', name: 'Phone Supplier'));
+      service.addSupplier(Supplier(name: 'Phone Supplier'));
       phone = Product(
         id: 'P1',
         name: 'Phone',
@@ -94,7 +94,7 @@ void main() {
 
     test('Duplicate suppliers and products are rejected', () {
       expect(
-        () => service.addSupplier(Supplier(id: 'S1', name: 'Duplicate')),
+        () => service.addSupplier(Supplier( name: 'Duplicate')),
         throwsStateError,
       );
       expect(
