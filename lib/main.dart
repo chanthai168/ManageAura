@@ -34,10 +34,13 @@ void main() {
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider<StockService>.value(value: stockService),
+
+        ChangeNotifierProvider.value(value: stockService),
+
         ChangeNotifierProvider(
           create: (_) => SaleViewModel(stockService: stockService),
         ),
+        
         ChangeNotifierProvider(
           create: (_) => SupplierViewModel(stockService: stockService),
         ),
