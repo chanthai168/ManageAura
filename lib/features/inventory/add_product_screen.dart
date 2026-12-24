@@ -1,158 +1,186 @@
 import 'package:flutter/material.dart';
 import 'package:manage_aura/model/product.dart';
+import 'package:manage_aura/model/supplier.dart';
 import 'package:manage_aura/service/stock_service.dart';
+import 'package:provider/provider.dart';
+import 'package:uuid/uuid.dart';
 
-Future<void> showAddProductSheet(
-  BuildContext context,
-  StockService stockService,
-) {
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
-    ),
-    builder: (sheetContext) =>
-        AddProductSheet(stockService: stockService, parentContext: context),
-  );
-}
+// One form for both adding and editing a product.
+class AddProductScreen extends StatefulWidget {
+  final Product? product; // null = add a new product
 
-class AddProductSheet extends StatefulWidget {
-  final StockService stockService;
-  final BuildContext parentContext;
-
-  const AddProductSheet({
-    super.key,
-    required this.stockService,
-    required this.parentContext,
-  });
+  const AddProductScreen({super.key, this.product});
 
   @override
-  State<AddProductSheet> createState() => _AddProductSheetState();
+  State<AddProductScreen> createState() => _AddProductScreenState();
 }
 
-class _AddProductSheetState extends State<AddProductSheet> {
-  final _nameController = TextEditingController();
-  final _skuController = TextEditingController();
-  final _priceController = TextEditingController();
-  final _quantityController = TextEditingController(text: '0');
-  final _formKey = GlobalKey<FormState>();
+class _AddProductScreenState extends State<AddProductScreen> {
+  final formKey = GlobalKey<FormState>();
+  final nameController = TextEditingController();
+  final skuController = TextEditingController();
+  final priceController = TextEditingController();
+  final quantityController = TextEditingController();
+  Supplier? selectedSupplier;
+
+  bool get isEditing => widget.product != null;
 
   @override
-  void dispose() {
-    _nameController.dispose();
-    _skuController.dispose();
-    _priceController.dispose();
-    _quantityController.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    if (!_formKey.currentState!.validate()) return;
-
-    try {
-      widget.stockService.addProduct(
-        Product(
-          id: DateTime.now().microsecondsSinceEpoch.toString(),
-          name: _nameController.text.trim(),
-          sku: _skuController.text.trim(),
-          price: double.parse(_priceController.text.trim()),
-          quantity: int.parse(_quantityController.text.trim()),
-          category: 'General',
-          imageUrl: 'assets/product.png',
-        ),
-      );
-      Navigator.of(context).pop();
-      ScaffoldMessenger.of(widget.parentContext)
-          .showSnackBar(const SnackBar(content: Text('Product added')));
-    } catch (error) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(error.toString())));
+  void initState() {
+    super.initState();
+    // When editing, fill the inputs with the old values.
+    final product = widget.product;
+    if (product != null) {
+      nameController.text = product.name;
+      skuController.text = product.sku;
+      priceController.text = product.price.toString();
+      quantityController.text = product.quantity.toString();
+      selectedSupplier = product.supplier;
     }
   }
 
   @override
-  Widget build(BuildContext context) {
+  void dispose() {
+    nameController.dispose();
+    skuController.dispose();
+    priceController.dispose();
+    quantityController.dispose();
+    super.dispose();
+  }
+
+  // Validation
+  String? checkName(String? value) {
+    if (value == null || value.trim().isEmpty) return 'Name is required';
+    return null;
+  }
+
+  String? checkSku(String? value) {
+    final sku = (value ?? '').trim();
+    if (sku.isEmpty) return 'SKU is required';
+    if (isEditing) return null;
+
+    // Loop: the SKU must not be used by another product.
+    for (final p in context.read<StockService>().shop.products) {
+      if (p.sku == sku) return 'This SKU already exists';
+    }
+    return null;
+  }
+
+  String? checkPrice(String? value) {
+    final price = double.tryParse(value ?? '');
+    if (price == null || !price.isFinite || price < 0) {
+      return 'Enter a valid price';
+    }
+    return null;
+  }
+
+  String? checkQuantity(String? value) {
+    final quantity = int.tryParse(value ?? '');
+    if (quantity == null || quantity < 0) return 'Enter a whole number';
+    return null;
+  }
+
+  void save() {
+    if (!formKey.currentState!.validate()) return;
+
+    final stock = context.read<StockService>();
+    final name = nameController.text.trim();
+    final price = double.parse(priceController.text);
+    final quantity = int.parse(quantityController.text);
+
+    if (isEditing) {
+      stock.updateProduct(
+        widget.product!.id,
+        name: name,
+        price: price,
+        quantity: quantity,
+        supplier: selectedSupplier,
+      );
+    } else {
+      stock.addProduct(
+        Product(
+          id: const Uuid().v4(),
+          name: name,
+          sku: skuController.text.trim(),
+          price: price,
+          quantity: quantity,
+          supplier: selectedSupplier,
+          imageUrl: 'assets/product.png',
+        ),
+      );
+    }
+    Navigator.pop(context); // go back to the list
+  }
+
+  // A small helper so we don't repeat the same TextFormField 4 times.
+  Widget input(
+    String label,
+    TextEditingController controller,
+    String? Function(String?) validator, {
+    bool isNumber = false,
+    bool enabled = true,
+  }) {
     return Padding(
-      padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
-        top: 20,
-        bottom: MediaQuery.viewInsetsOf(context).bottom + 20,
+      padding: const EdgeInsets.only(bottom: 12),
+      child: TextFormField(
+        controller: controller,
+        validator: validator,
+        enabled: enabled,
+        keyboardType: isNumber
+            ? const TextInputType.numberWithOptions(decimal: true)
+            : TextInputType.text,
+        decoration: InputDecoration(
+          labelText: label,
+          border: const OutlineInputBorder(),
+        ),
       ),
-      child: Form(
-        key: _formKey,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final suppliers = context.watch<StockService>().shop.suppliers;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(isEditing ? 'Edit Product' : 'Add Product'),
+      ),
+      body: Form(
+        key: formKey,
         child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'Add product',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _nameController,
+              input('Product name', nameController, checkName),
+              input('SKU', skuController, checkSku, enabled: !isEditing),
+              input('Price', priceController, checkPrice, isNumber: true),
+              input('Quantity', quantityController, checkQuantity, isNumber: true),
+
+              // This links the product to a supplier.
+              DropdownButtonFormField<Supplier>(
+                initialValue: selectedSupplier,
                 decoration: const InputDecoration(
-                  labelText: 'Product name',
+                  labelText: 'Supplier',
                   border: OutlineInputBorder(),
                 ),
+                items: [
+                  for (final supplier in suppliers)
+                    DropdownMenuItem(value: supplier, child: Text(supplier.name)),
+                ],
+                onChanged: (value) => selectedSupplier = value,
                 validator: (value) =>
-                    value == null || value.trim().isEmpty ? 'Required' : null,
+                    value == null ? 'Please choose a supplier' : null,
               ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _skuController,
-                decoration: const InputDecoration(
-                  labelText: 'SKU',
-                  border: OutlineInputBorder(),
+              const SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: save,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 20),
                 ),
-                validator: (value) =>
-                    value == null || value.trim().isEmpty ? 'Required' : null,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _priceController,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                decoration: const InputDecoration(
-                  labelText: 'Price',
-                  border: OutlineInputBorder(),
-                ),
-                validator: (value) {
-                  final price = double.tryParse(value ?? '');
-                  if (price == null || price < 0) {
-                    return 'Enter a valid price';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _quantityController,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Quantity',
-                  border: OutlineInputBorder(),
-                ),
-                validator: (value) {
-                  final quantity = int.tryParse(value ?? '');
-                  if (quantity == null || quantity < 0) {
-                    return 'Enter a valid quantity';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 18),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _submit,
-                  child: const Text('Add product'),
-                ),
+                child: const Text('Save Product'),
               ),
             ],
           ),

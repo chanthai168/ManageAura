@@ -24,6 +24,39 @@ class StockService extends ChangeNotifier {
     return product;
   }
 
+  Product updateProduct(
+    String productId, {
+    required String name,
+    required double price,
+    required int quantity,
+    Supplier? supplier,
+  }) {
+    if (name.trim().isEmpty) {
+      throw ArgumentError('Product name cannot be empty');
+    }
+    if (!price.isFinite || price < 0) {
+      throw ArgumentError('Price cannot be negative');
+    }
+    if (quantity < 0) {
+      throw ArgumentError('Quantity cannot be negative');
+    }
+
+    final product = getProduct(productId);
+    product.name = name;
+    product.price = price;
+    product.quantity = quantity;
+    product.supplier = supplier;
+    notifyListeners();
+    return product;
+  }
+
+  void deleteProduct(String productId) {
+    final product = getProduct(productId);
+    shop.products.remove(product);
+    shop.transactions.removeWhere((transaction) => transaction.productId == productId);
+    notifyListeners();
+  }
+
   Product getProduct(String productId) {
     return shop.products.firstWhere(
       (p) => p.id == productId,
@@ -225,3 +258,4 @@ class StockService extends ChangeNotifier {
     return supplier;
   }
 }
+
