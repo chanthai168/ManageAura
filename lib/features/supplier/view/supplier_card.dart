@@ -34,7 +34,9 @@ class SupplierCard extends StatelessWidget {
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
+
             const SizedBox(width: 12),
+
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -50,6 +52,7 @@ class SupplierCard extends StatelessWidget {
                           ),
                         ),
                       ),
+                      
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
@@ -72,6 +75,7 @@ class SupplierCard extends StatelessWidget {
                       ),
                     ],
                   ),
+                  
                   const SizedBox(height: 6),
                   
                   if (supplier.phone.isNotEmpty)

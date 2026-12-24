@@ -24,19 +24,21 @@ class CartCheckoutSheet extends StatelessWidget {
                     .titleLarge
                     ?.copyWith(fontWeight: FontWeight.bold),
               ),
+
               const Spacer(),
+
               TextButton(
-                
                 onPressed: () {
                   vm.clearCart();
                   Navigator.pop(context);
                 },
                 child: const Text('Clear all', style: TextStyle(
-                  color: Colors.blue,
+                  color: Colors.red,
                 ),),
               ),
             ],
           ),
+          
           const Divider(),
 
           if (items.isEmpty)
@@ -50,15 +52,18 @@ class CartCheckoutSheet extends StatelessWidget {
               child: ListView.separated(
                 shrinkWrap: true,
                 itemCount: items.length,
+
                 separatorBuilder: (_, __) => const Divider(height: 1),
                 itemBuilder: (context, index) {
                   final item = items[index];
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(item.product.name),
+
                     subtitle: Text(
                       '\$${item.product.price.toStringAsFixed(2)} each · \$${item.subtotal.toStringAsFixed(2)}',
                     ),
+                    
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -82,7 +87,9 @@ class CartCheckoutSheet extends StatelessWidget {
                 },
               ),
             ),
+
           const Divider(),
+          
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Row(

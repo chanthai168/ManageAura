@@ -135,7 +135,7 @@ class SaleViewModel extends ChangeNotifier {
       notifyListeners();
       return true;
     } catch (e) {
-      _errorMessage = e.toString().replaceFirst('Bad state: ', '');
+      _errorMessage = e.toString();
       notifyListeners();
       return false;
     }

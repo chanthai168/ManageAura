@@ -28,6 +28,7 @@ class _AddSupplierSheetState extends State<AddSupplierSheet> {
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
+    
     final vm = context.read<SupplierViewModel>();
     final ok = vm.addSupplier(
       name: _nameController.text,
@@ -120,6 +121,7 @@ class _AddSupplierSheetState extends State<AddSupplierSheet> {
                 return null;
               },
             ),
+
             const SizedBox(height: 8),
 
             // Cancel and Save Button (pinned to bottom, exact match to CartCheckoutSheet)
@@ -146,7 +148,9 @@ class _AddSupplierSheetState extends State<AddSupplierSheet> {
                           ),
                         ),
                       ),
+
                       const SizedBox(width: 12),
+                      
                       Expanded(
                         flex: 6,
                         child: ElevatedButton(

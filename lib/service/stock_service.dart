@@ -160,8 +160,7 @@ class StockService extends ChangeNotifier {
     );
   }
 
-  List<Product> predictOutOfStock() =>
-      shop.products.where((p) => p.status != StockStatus.inStock).toList();
+  List<Product> predictOutOfStock() => shop.products.where((p) => p.status != StockStatus.inStock).toList();
 
   void _requireSupplier(String id) {
     if (!shop.suppliers.any((s) => s.id == id)) {

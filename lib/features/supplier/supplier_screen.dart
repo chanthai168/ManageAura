@@ -36,6 +36,7 @@ class SupplierScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Supplier'),
       ),
+
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showAddSupplierSheet(context),
         backgroundColor: Colors.blue,
@@ -81,8 +82,6 @@ class SupplierScreen extends StatelessWidget {
               ),
             ),
           ),
-
-          // Pill Filter Row
 
           // Supplier List
           Expanded(

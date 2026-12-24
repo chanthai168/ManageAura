@@ -25,6 +25,7 @@ class SaleScreen extends StatelessWidget {
       final msg = vm.errorMessage!;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!context.mounted) return;
+        
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(SnackBar(content: Text(msg)));
@@ -97,11 +98,11 @@ class SaleScreen extends StatelessWidget {
                 : GridView.builder(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                     gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
                       mainAxisSpacing: 6,
                       crossAxisSpacing: 6,
-                      childAspectRatio: 0.78,
+                      childAspectRatio: 0.85,
                     ),
                     itemCount: products.length,
                     itemBuilder: (context, index) {
@@ -163,7 +164,6 @@ class SaleScreen extends StatelessWidget {
                         padding: EdgeInsets.all(24),
                       ),
                     ),
-
 
                   ],
                 ),
