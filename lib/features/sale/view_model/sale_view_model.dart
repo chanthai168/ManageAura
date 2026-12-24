@@ -14,7 +14,11 @@ class CartItem {
 class SaleViewModel extends ChangeNotifier {
   final StockService stockService;
 
-  SaleViewModel({required this.stockService});
+  SaleViewModel({required this.stockService}) {
+    stockService.addListener(() {
+      notifyListeners();
+    });
+  }
 
   String _searchQuery = '';
   final Map<String, CartItem> _cart = {};
@@ -143,5 +147,14 @@ class SaleViewModel extends ChangeNotifier {
 
   void clearError() {
     _errorMessage = null;
+  }
+
+  @override
+  void dispose() {
+    stockService.removeListener((){
+      notifyListeners();
+    });
+    
+    super.dispose();
   }
 }

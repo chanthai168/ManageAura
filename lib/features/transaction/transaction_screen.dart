@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:manage_aura/features/transaction/add_transaction.dart';
 import 'package:manage_aura/model/enums.dart';
 import 'package:manage_aura/model/stock_transaction.dart';
 import 'package:manage_aura/service/stock_service.dart';
@@ -78,21 +77,11 @@ class _TransactionScreenState extends State<TransactionScreen> {
   Widget build(BuildContext context) {
     final stock = context.watch<StockService>();
     final all = stock.getTransactions();
-    final transactions =
-        all.where((t) => selected == null || t.type == selected).toList();
+    final transactions = all.where((t) => selected == null || t.type == selected).toList();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Transactions')),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const AddTransactionScreen()),
-        ),
-        backgroundColor: Colors.blue,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.add),
-        label: const Text('Add Transaction'),
-      ),
+
       body: Column(
         children: [
           // Summary card
@@ -119,6 +108,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
               ),
             ),
           ),
+          
           // Filter buttons
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -128,6 +118,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
                 filterButton(typeName(type), type),
             ],
           ),
+          
           // History
           Expanded(
             child: transactions.isEmpty

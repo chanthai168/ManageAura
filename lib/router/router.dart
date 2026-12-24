@@ -4,7 +4,7 @@ import 'package:manage_aura/features/inventory/inventory_screen.dart';
 import 'package:manage_aura/features/sale/sale_screen.dart';
 import 'package:manage_aura/features/supplier/supplier_screen.dart';
 import 'package:manage_aura/features/transaction/transaction_screen.dart';
-import 'package:manage_aura/router/shell.dart';
+import 'package:manage_aura/router/buttom_navigation_bar.dart';
 
 final router = GoRouter(
   initialLocation: '/home',

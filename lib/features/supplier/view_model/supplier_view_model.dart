@@ -5,7 +5,11 @@ import 'package:manage_aura/service/stock_service.dart';
 class SupplierViewModel extends ChangeNotifier {
   final StockService stockService;
 
-  SupplierViewModel({required this.stockService});
+  SupplierViewModel({required this.stockService}) {
+    stockService.addListener(() {
+      notifyListeners();
+    });
+  }
 
   String _searchQuery = '';
   String? _errorMessage;
@@ -66,5 +70,11 @@ class SupplierViewModel extends ChangeNotifier {
 
   void clearError() {
     _errorMessage = null;
+  }
+
+  @override
+  void dispose() {
+    stockService.removeListener(notifyListeners);
+    super.dispose();
   }
 }
