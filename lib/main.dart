@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:manage_aura/features/home/view_model/home_view_model.dart';
 import 'package:manage_aura/features/sale/view_model/sale_view_model.dart';
 import 'package:manage_aura/features/supplier/view_model/supplier_view_model.dart';
 import 'package:manage_aura/model/supplier.dart';
@@ -36,6 +37,10 @@ void main() {
       providers: [
 
         ChangeNotifierProvider.value(value: stockService),
+
+        ChangeNotifierProvider(
+          create: (_) => HomeViewModel(stockService: stockService),
+        ),
 
         ChangeNotifierProvider(
           create: (_) => SaleViewModel(stockService: stockService),
