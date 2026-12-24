@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:manage_aura/features/home/view_model/home_view_model.dart';
 import 'package:manage_aura/features/sale/view_model/sale_view_model.dart';
 import 'package:manage_aura/features/supplier/view_model/supplier_view_model.dart';
+import 'package:manage_aura/features/inventory/view_model/inventory_view_model.dart';
+import 'package:manage_aura/features/transaction/view_model/transaction_view_model.dart';
 import 'package:manage_aura/model/supplier.dart';
 import 'package:provider/provider.dart';
 import 'package:manage_aura/model/product.dart';
@@ -48,6 +50,12 @@ void main() {
         
         ChangeNotifierProvider(
           create: (_) => SupplierViewModel(stockService: stockService),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => InventoryViewModel(stockService: stockService),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => TransactionViewModel(stockService: stockService),
         ),
       ],
       

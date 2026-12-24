@@ -19,7 +19,21 @@ class StockService extends ChangeNotifier {
     if (shop.products.any((p) => p.sku == product.sku || p.id == product.id)) {
       throw StateError('Product with SKU ${product.sku} already exists');
     }
+    if (product.supplier != null &&
+        !shop.suppliers.any((supplier) => supplier.id == product.supplier!.id)) {
+      throw StateError('Supplier ${product.supplier!.id} not found');
+    }
     shop.products.add(product);
+    if (product.quantity > 0) {
+      _record(
+        product,
+        TransactionType.stockIn,
+        product.quantity,
+        product.quantity,
+        'Initial stock',
+        product.supplier?.id,
+      );
+    }
     notifyListeners();
     return product;
   }
@@ -42,10 +56,22 @@ class StockService extends ChangeNotifier {
     }
 
     final product = getProduct(productId);
+    final previousQuantity = product.quantity;
     product.name = name;
     product.price = price;
     product.quantity = quantity;
     product.supplier = supplier;
+    final diff = quantity - previousQuantity;
+    if (diff != 0) {
+      _record(
+        product,
+        TransactionType.adjust,
+        diff.abs(),
+        diff,
+        'Stock adjusted from $previousQuantity to $quantity',
+        null,
+      );
+    }
     notifyListeners();
     return product;
   }
