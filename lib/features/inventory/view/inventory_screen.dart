@@ -31,7 +31,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
+            child: const Text('Cancel', style: TextStyle(color:Colors.blue),),
           ),
           TextButton(
             onPressed: () {
@@ -133,7 +133,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                             ),
                             isThreeLine: true,
                             trailing: IconButton(
-                              icon: const Icon(Icons.delete_outline),
+                              icon: const Icon(Icons.delete_outline, color: Colors.red,),
                               onPressed: () => confirmDelete(product),
                             ),
                           ),

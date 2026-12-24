@@ -37,11 +37,14 @@ class TransactionScreen extends StatelessWidget {
         ? (selected ? Colors.blue : Colors.grey)
         : (selected ? _typeColor(type) : Colors.grey);
 
-    return TextButton.icon(
+    return FilledButton.icon(
       onPressed: () => vm.selectType(type),
       icon: Icon(icon, size: 18),
-      label: Text(label, style: TextStyle(color: color)),
-      style: TextButton.styleFrom(foregroundColor: color),
+      label: Text(label),
+      style: FilledButton.styleFrom(
+        backgroundColor: selected ? Colors.blue : Colors.grey.shade200, 
+        foregroundColor: selected ? Colors.white : color,
+      ),
     );
   }
 
@@ -54,20 +57,46 @@ class TransactionScreen extends StatelessWidget {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(name),
-        content: Text(
-          'Type: ${_typeName(transaction.type)}\n'
-          'Quantity: ${transaction.quantity}\n'
-          'Date: ${date.day}/${date.month}/${date.year}\n'
-          'Note: ${transaction.note.isEmpty ? 'No note' : transaction.note}',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Close'),
-          ),
+      title: Text(name),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _buildInfoRow('Type:', _typeName(transaction.type)),
+          const SizedBox(height: 8),
+          _buildInfoRow('Quantity:', '${transaction.quantity}'),
+          const SizedBox(height: 8),
+          _buildInfoRow('Date:', '${date.day}/${date.month}/${date.year}'),
+          const SizedBox(height: 8),
+          _buildInfoRow('Note:', transaction.note.isEmpty ? 'No note' : transaction.note),
         ],
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext),
+          child: const Text('Close', style: TextStyle(color: Colors.blue)),
+        ),
+      ],
+    ),
+    );
+  }
+
+  Widget _buildInfoRow(String label, String value) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(width: 16), // Minimum gap if the note is long
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+          ),
+        ),
+      ],
     );
   }
 
@@ -81,6 +110,8 @@ class TransactionScreen extends StatelessWidget {
       body: Column(
         children: [
           Card(
+            elevation: 0,
+            color: const Color.fromARGB(52, 255, 216, 59),
             margin: const EdgeInsets.all(16),
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -120,15 +151,16 @@ class TransactionScreen extends StatelessWidget {
                 : ListView.builder(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
                     itemCount: transactions.length,
+                    
                     itemBuilder: (context, index) {
                       final transaction = transactions[index];
                       final name = vm.productName(transaction.productId);
                       final color = _typeColor(transaction.type);
 
                       return Card(
+                        elevation: 0,
                         child: ListTile(
-                          onTap: () =>
-                              _showDetails(context, name, transaction),
+                          onTap: () => _showDetails(context, name, transaction),
                           leading: CircleAvatar(
                             backgroundColor: color.withValues(alpha: 0.15),
                             foregroundColor: color,

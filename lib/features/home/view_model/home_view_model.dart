@@ -1,12 +1,23 @@
 import 'package:flutter/foundation.dart';
 import 'package:manage_aura/model/enums.dart';
+import 'package:manage_aura/model/stock_transaction.dart';
 import 'package:manage_aura/service/stock_service.dart';
 
 class HomeViewModel extends ChangeNotifier {
   final StockService stockService;
 
+
   HomeViewModel({required this.stockService}) {
     stockService.addListener(notifyListeners);
+  }
+
+  String get shopName => stockService.shop.name;
+
+  String get greeting {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
   }
 
   /// Total revenue from today's stockOut (sales) transactions.
@@ -50,14 +61,28 @@ class HomeViewModel extends ChangeNotifier {
     return stockService.shop.products.fold(0, (sum, p) => sum + p.quantity);
   }
 
-  /// Call this manually if you want to pull-to-refresh or sync after a sale.
-  void refresh() {
-    notifyListeners();
+  /// Most recent transactions (newest first), capped to keep Home clean.
+  List<StockTransaction> get recentTransactions {
+    return stockService.getTransactions().take(5).toList();
+  }
+
+  String productNameFor(String productId) {
+    try {
+      return stockService.getProduct(productId).name;
+    } catch (_) {
+      return productId;
+    }
   }
 
   @override
   void dispose() {
-    stockService.removeListener(notifyListeners);
+    stockService.removeListener((){
+      notifyListeners();
+    });
     super.dispose();
+  }
+
+  void refresh() {
+    notifyListeners();
   }
 }
