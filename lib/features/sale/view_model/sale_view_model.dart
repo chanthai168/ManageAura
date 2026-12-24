@@ -15,9 +15,7 @@ class SaleViewModel extends ChangeNotifier {
   final StockService stockService;
 
   SaleViewModel({required this.stockService}) {
-    stockService.addListener(() {
-      notifyListeners();
-    });
+    stockService.addListener(_onStockChanged);
   }
 
   String _searchQuery = '';
@@ -149,12 +147,13 @@ class SaleViewModel extends ChangeNotifier {
     _errorMessage = null;
   }
 
+  void _onStockChanged() {
+    notifyListeners();
+  }
+
   @override
   void dispose() {
-    stockService.removeListener((){
-      notifyListeners();
-    });
-    
+    stockService.removeListener(_onStockChanged);
     super.dispose();
   }
 }

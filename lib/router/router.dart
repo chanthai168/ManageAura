@@ -1,9 +1,9 @@
 import 'package:go_router/go_router.dart';
 import 'package:manage_aura/features/home/home_screen.dart';
-import 'package:manage_aura/features/inventory/inventory_screen.dart';
+import 'package:manage_aura/features/inventory/view/inventory_screen.dart';
 import 'package:manage_aura/features/sale/sale_screen.dart';
 import 'package:manage_aura/features/supplier/supplier_screen.dart';
-import 'package:manage_aura/features/transaction/transaction_screen.dart';
+import 'package:manage_aura/features/transaction/view/transaction_screen.dart';
 import 'package:manage_aura/router/buttom_navigation_bar.dart';
 
 final router = GoRouter(

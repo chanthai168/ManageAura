@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:manage_aura/features/inventory/view_model/inventory_view_model.dart';
 import 'package:manage_aura/model/product.dart';
 import 'package:manage_aura/model/supplier.dart';
-import 'package:manage_aura/service/stock_service.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 
@@ -60,7 +60,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
     if (isEditing) return null;
 
     // Loop: the SKU must not be used by another product.
-    for (final p in context.read<StockService>().shop.products) {
+    for (final p in context.read<InventoryViewModel>().products) {
       if (p.sku == sku) return 'This SKU already exists';
     }
     return null;
@@ -83,13 +83,13 @@ class _AddProductScreenState extends State<AddProductScreen> {
   void save() {
     if (!formKey.currentState!.validate()) return;
 
-    final stock = context.read<StockService>();
+    final inventory = context.read<InventoryViewModel>();
     final name = nameController.text.trim();
     final price = double.parse(priceController.text);
     final quantity = int.parse(quantityController.text);
 
     if (isEditing) {
-      stock.updateProduct(
+      inventory.updateProduct(
         widget.product!.id,
         name: name,
         price: price,
@@ -97,7 +97,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
         supplier: selectedSupplier,
       );
     } else {
-      stock.addProduct(
+      inventory.addProduct(
         Product(
           id: const Uuid().v4(),
           name: name,
@@ -139,7 +139,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final suppliers = context.watch<StockService>().shop.suppliers;
+    final suppliers = context.watch<InventoryViewModel>().suppliers;
 
     return Scaffold(
       appBar: AppBar(

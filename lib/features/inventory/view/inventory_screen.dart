@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:manage_aura/features/inventory/add_product_screen.dart';
+import 'package:manage_aura/features/inventory/view/add_product_screen.dart';
+import 'package:manage_aura/features/inventory/view_model/inventory_view_model.dart';
 import 'package:manage_aura/features/sale/view_model/sale_view_model.dart';
 import 'package:manage_aura/model/product.dart';
-import 'package:manage_aura/service/stock_service.dart';
 import 'package:provider/provider.dart';
 
 // Stateful, because the search text changes while the user types.
@@ -14,8 +14,6 @@ class InventoryScreen extends StatefulWidget {
 }
 
 class _InventoryScreenState extends State<InventoryScreen> {
-  String searchText = '';
-
   // Navigation: open the form. No product means "add", a product means "edit".
   void openForm([Product? product]) {
     Navigator.push(
@@ -38,7 +36,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
           TextButton(
             onPressed: () {
               context.read<SaleViewModel>().removeFromCart(product.id);
-              context.read<StockService>().deleteProduct(product.id);
+              context.read<InventoryViewModel>().deleteProduct(product.id);
               Navigator.pop(dialogContext);
             },
             child: const Text('Delete', style: TextStyle(color: Colors.red)),
@@ -50,9 +48,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // watch = rebuild this screen when the stock changes.
-    final stock = context.watch<StockService>();
-    final products = stock.searchProducts(query: searchText);
+    final inventory = context.watch<InventoryViewModel>();
+    final products = inventory.products;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Inventory')),
@@ -70,7 +67,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: TextField(
-              onChanged: (value) => setState(() => searchText = value),
+              onChanged: inventory.updateSearchQuery,
               decoration: InputDecoration(
                 filled: true,
                 fillColor: const Color.fromARGB(255, 215, 214, 214),
