@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:manage_aura/model/enums.dart';
+import 'package:manage_aura/util/enums.dart';
 import 'package:manage_aura/model/stock_transaction.dart';
 import 'package:manage_aura/service/stock_service.dart';
 

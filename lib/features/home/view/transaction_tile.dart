@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:manage_aura/model/enums.dart';
+import 'package:manage_aura/util/enums.dart';
 import 'package:manage_aura/model/stock_transaction.dart';
 
 class TransactionTile extends StatelessWidget {
@@ -40,7 +40,6 @@ class TransactionTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFF8F9FC),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color.fromARGB(186, 238, 238, 238)),
       ),
       child: Row(
         children: [

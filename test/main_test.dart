@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:manage_aura/model/enums.dart';
+import 'package:manage_aura/util/enums.dart';
 import 'package:manage_aura/model/product.dart';
-import 'package:manage_aura/model/shop.dart';
+import 'package:manage_aura/util/shop.dart';
 import 'package:manage_aura/model/stock_transaction.dart';
 import 'package:manage_aura/model/supplier.dart';
 import 'package:manage_aura/service/stock_service.dart';

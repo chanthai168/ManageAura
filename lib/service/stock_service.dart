@@ -1,11 +1,10 @@
 import 'package:flutter/foundation.dart';
-
-import '../model/enums.dart';
+import '../util/enums.dart';
 import '../model/product.dart';
-import '../model/shop.dart';
+import '../util/shop.dart';
 import '../model/stock_transaction.dart';
 import '../model/supplier.dart';
-import '../model/dashboard_summary.dart';
+import '../util/dashboard_summary.dart';
 
 class StockService extends ChangeNotifier {
   final Shop shop;
@@ -43,6 +42,9 @@ class StockService extends ChangeNotifier {
     required String name,
     required double price,
     required int quantity,
+    int? lowStockThreshold,
+    String? category,
+    String? description,
     Supplier? supplier,
   }) {
     if (name.trim().isEmpty) {
@@ -54,14 +56,31 @@ class StockService extends ChangeNotifier {
     if (quantity < 0) {
       throw ArgumentError('Quantity cannot be negative');
     }
+    if (lowStockThreshold != null && lowStockThreshold < 0) {
+      throw ArgumentError('Low stock threshold cannot be negative');
+    }
+    if (category != null && category.trim().isEmpty) {
+      throw ArgumentError('Category cannot be empty');
+    }
 
     final product = getProduct(productId);
     final previousQuantity = product.quantity;
     product.name = name;
     product.price = price;
     product.quantity = quantity;
+    if (lowStockThreshold != null) {
+      product.lowStockThreshold = lowStockThreshold;
+    }
+    if (category != null) {
+      product.category = category.trim();
+    }
+    if (description != null) {
+      product.description = description.trim();
+    }
     product.supplier = supplier;
+
     final diff = quantity - previousQuantity;
+    
     if (diff != 0) {
       _record(
         product,

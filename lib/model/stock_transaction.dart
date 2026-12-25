@@ -1,4 +1,4 @@
-import 'enums.dart';
+import 'package:manage_aura/util/enums.dart';
 
 class StockTransaction {
   final String id;

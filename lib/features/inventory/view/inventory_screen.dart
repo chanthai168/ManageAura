@@ -33,6 +33,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
             onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Cancel', style: TextStyle(color:Colors.blue),),
           ),
+
           TextButton(
             onPressed: () {
               context.read<SaleViewModel>().removeFromCart(product.id);
@@ -53,6 +54,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Inventory')),
+
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => openForm(),
         backgroundColor: Colors.blue,
@@ -61,6 +63,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
         icon: const Icon(Icons.add),
         label: const Text('Add Product'),
       ),
+
       body: Column(
         children: [
           // Search bar (same look as Sale and Supplier)
@@ -96,20 +99,23 @@ class _InventoryScreenState extends State<InventoryScreen> {
                       return Dismissible(
                         key: ValueKey(product.id),
                         direction: DismissDirection.endToStart,
+                        
                         background: Container(
                           margin: const EdgeInsets.all(4),
                           padding: const EdgeInsets.only(right: 20),
                           alignment: Alignment.centerRight,
                           decoration: BoxDecoration(
-                            color: Colors.red,
+                            color: const Color.fromARGB(143, 245, 202, 199),
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Icon(Icons.delete, color: Colors.white),
+                          child: const Icon(Icons.delete, color: Colors.red),
                         ),
+
                         confirmDismiss: (direction) async {
                           confirmDelete(product);
                           return false;
                         },
+
                         child: Card(
                           elevation: 0,
                           child: ListTile(

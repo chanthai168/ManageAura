@@ -16,8 +16,7 @@ class InventoryViewModel extends ChangeNotifier {
   String get searchQuery => _searchQuery;
   String? get errorMessage => _errorMessage;
 
-  List<Product> get products =>
-      stockService.searchProducts(query: _searchQuery);
+  List<Product> get products => stockService.searchProducts(query: _searchQuery);
 
   List<Supplier> get suppliers => stockService.shop.suppliers;
 
@@ -43,6 +42,9 @@ class InventoryViewModel extends ChangeNotifier {
     required String name,
     required double price,
     required int quantity,
+    int? lowStockThreshold,
+    String? category,
+    String? description,
     Supplier? supplier,
   }) {
     _errorMessage = null;
@@ -52,6 +54,9 @@ class InventoryViewModel extends ChangeNotifier {
         name: name,
         price: price,
         quantity: quantity,
+        lowStockThreshold: lowStockThreshold,
+        category: category,
+        description: description,
         supplier: supplier,
       );
       return true;

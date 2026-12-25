@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:manage_aura/model/enums.dart';
+import 'package:manage_aura/util/enums.dart';
 import 'package:manage_aura/model/stock_transaction.dart';
 import 'package:manage_aura/service/stock_service.dart';
 
@@ -14,8 +14,7 @@ class TransactionViewModel extends ChangeNotifier {
 
   TransactionType? get selectedType => _selectedType;
 
-  List<StockTransaction> get allTransactions =>
-      stockService.getTransactions();
+  List<StockTransaction> get allTransactions => stockService.getTransactions();
 
   List<StockTransaction> get transactions {
     final all = allTransactions;
@@ -28,8 +27,7 @@ class TransactionViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  int countFor(TransactionType type) =>
-      allTransactions.where((transaction) => transaction.type == type).length;
+  int countFor(TransactionType type) => allTransactions.where((transaction) => transaction.type == type).length;
 
   String productName(String productId) {
     for (final product in stockService.shop.products) {

@@ -139,9 +139,9 @@ class CartCheckoutSheet extends StatelessWidget {
                             ? null
                             : () {
                                 final total = vm.totalAmount;
-                                final ok = vm.checkout();
+                                vm.checkout();
+                                
                                 Navigator.pop(context);
-                                if (ok) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Text(
@@ -149,8 +149,8 @@ class CartCheckoutSheet extends StatelessWidget {
                                       ),
                                     ),
                                   );
-                                }
-                              },
+                                },
+                        
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.blue,
                           foregroundColor: Colors.white,

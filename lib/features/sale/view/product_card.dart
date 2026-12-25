@@ -1,6 +1,6 @@
 
 import 'package:flutter/material.dart';
-import 'package:manage_aura/model/enums.dart';
+import 'package:manage_aura/util/enums.dart';
 import 'package:manage_aura/model/product.dart';
 
 class ProductCard extends StatelessWidget {

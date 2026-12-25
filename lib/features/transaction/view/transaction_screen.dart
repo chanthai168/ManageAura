@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:manage_aura/features/transaction/view_model/transaction_view_model.dart';
-import 'package:manage_aura/model/enums.dart';
+import 'package:manage_aura/util/enums.dart';
 import 'package:manage_aura/model/stock_transaction.dart';
 import 'package:provider/provider.dart';
 
@@ -111,7 +111,6 @@ class TransactionScreen extends StatelessWidget {
         children: [
           Card(
             elevation: 0,
-            color: const Color.fromARGB(52, 255, 216, 59),
             margin: const EdgeInsets.all(16),
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -121,14 +120,13 @@ class TransactionScreen extends StatelessWidget {
                   for (final type in TransactionType.values)
                     Column(
                       children: [
-                        Icon(_typeIcon(type), color: _typeColor(type)),
                         const SizedBox(height: 4),
                         Text(_typeName(type)),
                         Text(
                           '${vm.countFor(type)}',
                           style: TextStyle(
-                            fontSize: 22,
-                            color: _typeColor(type),
+                            fontSize: 26,
+                            color: Colors.black,
                           ),
                         ),
                       ],
@@ -137,6 +135,7 @@ class TransactionScreen extends StatelessWidget {
               ),
             ),
           ),
+
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
@@ -145,6 +144,7 @@ class TransactionScreen extends StatelessWidget {
                 _filterButton(context, vm, _typeName(type), type),
             ],
           ),
+          
           Expanded(
             child: transactions.isEmpty
                 ? const Center(child: Text('No transactions found'))
@@ -162,7 +162,7 @@ class TransactionScreen extends StatelessWidget {
                         child: ListTile(
                           onTap: () => _showDetails(context, name, transaction),
                           leading: CircleAvatar(
-                            backgroundColor: color.withValues(alpha: 0.15),
+                            backgroundColor: color.withValues(alpha: 0.08),
                             foregroundColor: color,
                             child: Icon(_typeIcon(transaction.type)),
                           ),

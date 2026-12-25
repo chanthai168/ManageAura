@@ -21,6 +21,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
   final skuController = TextEditingController();
   final priceController = TextEditingController();
   final quantityController = TextEditingController();
+  final lowStockThresholdController = TextEditingController(text: '5');
+  final categoryController = TextEditingController(text: 'General');
+  final descriptionController = TextEditingController();
   Supplier? selectedSupplier;
 
   bool get isEditing => widget.product != null;
@@ -35,6 +38,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
       skuController.text = product.sku;
       priceController.text = product.price.toString();
       quantityController.text = product.quantity.toString();
+      lowStockThresholdController.text = product.lowStockThreshold.toString();
+      categoryController.text = product.category;
+      descriptionController.text = product.description;
       selectedSupplier = product.supplier;
     }
   }
@@ -45,6 +51,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
     skuController.dispose();
     priceController.dispose();
     quantityController.dispose();
+    lowStockThresholdController.dispose();
+    categoryController.dispose();
+    descriptionController.dispose();
     super.dispose();
   }
 
@@ -80,6 +89,17 @@ class _AddProductScreenState extends State<AddProductScreen> {
     return null;
   }
 
+  String? checkLowStockThreshold(String? value) {
+    final threshold = int.tryParse(value ?? '');
+    if (threshold == null || threshold < 0) return 'Enter a whole number';
+    return null;
+  }
+
+  String? checkCategory(String? value) {
+    if (value == null || value.trim().isEmpty) return 'Category is required';
+    return null;
+  }
+
   void save() {
     if (!formKey.currentState!.validate()) return;
 
@@ -87,6 +107,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
     final name = nameController.text.trim();
     final price = double.parse(priceController.text);
     final quantity = int.parse(quantityController.text);
+    final lowStockThreshold = int.parse(lowStockThresholdController.text);
+    final category = categoryController.text.trim();
+    final description = descriptionController.text.trim();
 
     if (isEditing) {
       inventory.updateProduct(
@@ -94,6 +117,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
         name: name,
         price: price,
         quantity: quantity,
+        lowStockThreshold: lowStockThreshold,
+        category: category,
+        description: description,
         supplier: selectedSupplier,
       );
     } else {
@@ -104,21 +130,26 @@ class _AddProductScreenState extends State<AddProductScreen> {
           sku: skuController.text.trim(),
           price: price,
           quantity: quantity,
+          lowStockThreshold: lowStockThreshold,
+          category: category,
+          description: description,
           supplier: selectedSupplier,
           imageUrl: 'assets/product.png',
         ),
       );
     }
-    Navigator.pop(context); // go back to the list
+    // go back to the list
+    Navigator.pop(context); 
   }
 
-  // A small helper so we don't repeat the same TextFormField 4 times.
+  // A small helper so we don't repeat
   Widget input(
     String label,
     TextEditingController controller,
-    String? Function(String?) validator, {
+    String? Function(String?)? validator, {
     bool isNumber = false,
     bool enabled = true,
+    int maxLines = 1,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -126,11 +157,13 @@ class _AddProductScreenState extends State<AddProductScreen> {
         controller: controller,
         validator: validator,
         enabled: enabled,
+        maxLines: maxLines,
         keyboardType: isNumber
             ? const TextInputType.numberWithOptions(decimal: true)
-            : TextInputType.text,
+            : (maxLines > 1 ? TextInputType.multiline : TextInputType.text),
         decoration: InputDecoration(
           labelText: label,
+          alignLabelWithHint: maxLines > 1,
           border: const OutlineInputBorder(),
         ),
       ),
@@ -145,6 +178,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
       appBar: AppBar(
         title: Text(isEditing ? 'Edit Product' : 'Add Product'),
       ),
+      
       body: Form(
         key: formKey,
         child: SingleChildScrollView(
@@ -156,6 +190,19 @@ class _AddProductScreenState extends State<AddProductScreen> {
               input('SKU', skuController, checkSku, enabled: !isEditing),
               input('Price', priceController, checkPrice, isNumber: true),
               input('Quantity', quantityController, checkQuantity, isNumber: true),
+              input(
+                'Low stock threshold',
+                lowStockThresholdController,
+                checkLowStockThreshold,
+                isNumber: true,
+              ),
+              input('Category', categoryController, checkCategory),
+              input(
+                'Description (optional)',
+                descriptionController,
+                null,
+                maxLines: 3,
+              ),
 
               // This links the product to a supplier.
               DropdownButtonFormField<Supplier>(

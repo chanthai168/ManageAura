@@ -1,4 +1,5 @@
-import 'enums.dart';
+import 'package:manage_aura/util/enums.dart';
+
 import 'stock_transaction.dart';
 import 'supplier.dart';
 
