@@ -1,6 +1,6 @@
-import '../model/product.dart';
-import '../model/stock_transaction.dart';
-import '../model/supplier.dart';
+import 'product.dart';
+import 'stock_transaction.dart';
+import 'supplier.dart';
 
 class Shop {
   final String name;

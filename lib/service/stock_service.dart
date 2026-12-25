@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import '../util/enums.dart';
 import '../model/product.dart';
-import '../util/shop.dart';
+import '../model/shop.dart';
 import '../model/stock_transaction.dart';
 import '../model/supplier.dart';
 import '../util/dashboard_summary.dart';

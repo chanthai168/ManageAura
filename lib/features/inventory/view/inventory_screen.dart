@@ -14,7 +14,7 @@ class InventoryScreen extends StatefulWidget {
 }
 
 class _InventoryScreenState extends State<InventoryScreen> {
-  // Navigation: open the form. No product means "add", a product means "edit".
+ 
   void openForm([Product? product]) {
     Navigator.push(
       context,
@@ -22,7 +22,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
     );
   }
 
-  // Modal: ask before deleting.
+  
   void confirmDelete(Product product) {
     showDialog(
       context: context,
@@ -31,7 +31,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel', style: TextStyle(color:Colors.blue),),
+            child: const Text('Cancel', style: TextStyle(color: Colors.blue)),
           ),
 
           TextButton(
@@ -93,13 +93,12 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     itemCount: products.length,
                     itemBuilder: (context, index) {
                       final product = products[index];
-                      final supplierName =
-                          product.supplier?.name ?? 'No supplier';
+                      final supplierName = product.supplier?.name ?? 'No supplier';
 
                       return Dismissible(
                         key: ValueKey(product.id),
                         direction: DismissDirection.endToStart,
-                        
+
                         background: Container(
                           margin: const EdgeInsets.all(4),
                           padding: const EdgeInsets.only(right: 20),
@@ -139,7 +138,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
                             ),
                             isThreeLine: true,
                             trailing: IconButton(
-                              icon: const Icon(Icons.delete_outline, color: Colors.red,),
+                              icon: const Icon(
+                                Icons.delete_outline,
+                                color: Colors.red,
+                              ),
                               onPressed: () => confirmDelete(product),
                             ),
                           ),

@@ -7,7 +7,7 @@ import 'package:manage_aura/features/transaction/view_model/transaction_view_mod
 import 'package:manage_aura/model/supplier.dart';
 import 'package:provider/provider.dart';
 import 'package:manage_aura/model/product.dart';
-import 'package:manage_aura/util/shop.dart';
+import 'package:manage_aura/model/shop.dart';
 import 'package:manage_aura/router/router.dart';
 import 'package:manage_aura/service/stock_service.dart';
 
