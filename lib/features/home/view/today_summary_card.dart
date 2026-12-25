@@ -22,7 +22,7 @@ class TodaySummaryCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(colors: [Colors.blue,const Color.fromARGB(255, 179, 161, 3)]),
+        gradient: LinearGradient(colors: [const Color.fromARGB(255, 4, 4, 4),const Color.fromARGB(255, 83, 83, 83)]),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
